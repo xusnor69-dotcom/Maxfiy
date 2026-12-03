@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxfiy</title>
+<style>
+:root{--bg:#EEF1F0;--panel:#fff;--ink:#17212B;--mute:#6A7782;--line:#DCE2E4;--acc:#1F7A8C;--acc-ink:#fff;--in:#E7ECEE;--r:16px}
+@media (prefers-color-scheme:dark){:root{--bg:#10171C;--panel:#18222A;--ink:#E8EEF1;--mute:#8C9AA5;--line:#273540;--acc:#2C93A8;--in:#243039}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+
+/* Kirish / profil */
+#setup{min-height:100%;display:grid;place-items:center;padding:20px}
+.card{background:var(--panel);border-radius:24px;padding:28px;width:min(440px,100%);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.card h1{margin:0 0 4px;font-size:28px;letter-spacing:-.5px}
+.card p.sub{margin:0 0 20px;color:var(--mute)}
+label{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=tel]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:transparent}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.sw .em{background:var(--in);font-size:18px;width:40px;height:40px;border:2px solid transparent}
+.sw .em[aria-pressed=true]{border-color:var(--acc)}
+.sw input[type=color]{width:34px;height:34px;border:0;padding:0;background:none}
+.primary{width:100%;margin-top:22px;padding:13px;border:0;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-weight:600}
+.err{color:#C0392B;min-height:20px;margin-top:10px}
+
+/* Profil kartasi (rangi foydalanuvchi tanlaydi) */
+.pcard{border-radius:20px;padding:18px;display:flex;align-items:center;gap:14px;transition:background .25s}
+.av{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:700;background:rgba(255,255,255,.22);border:4px solid rgba(255,255,255,.6)}
+.pname{font-weight:700;font-size:18px;display:flex;gap:6px;align-items:center}
+.pname .st{font-size:18px}
+.pphone{opacity:.8;font-size:13px}
+#preview{margin-top:18px}
+
+/* Asosiy oyna */
+#app{height:100%;display:grid;grid-template-columns:320px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside .top{padding:12px}
+.addrow{display:flex;gap:8px;padding:0 12px 12px}
+.addrow input{flex:1;min-width:0}
+.addrow button{border:0;background:var(--acc);color:var(--acc-ink);border-radius:12px;padding:0 14px;font-weight:600}
+#list{overflow:auto;flex:1}
+.ci{display:flex;gap:12px;align-items:center;padding:10px 14px;width:100%;border:0;background:none;text-align:left}
+.ci:hover,.ci[aria-current=true]{background:var(--in)}
+.ci .av{width:44px;height:44px;font-size:18px;border-width:3px}
+.ci .meta{min-width:0;flex:1}
+.ci .last{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.badge{background:var(--acc);color:var(--acc-ink);border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+.empty{color:var(--mute);padding:20px;text-align:center}
+main{display:flex;flex-direction:column;min-height:0;min-width:0}
+#chathead{padding:12px 16px;display:flex;align-items:center;gap:14px}
+#chathead .back{display:none;border:0;background:rgba(255,255,255,.2);border-radius:10px;padding:6px 10px;color:inherit}
+#chathead .av{width:48px;height:48px;font-size:20px;border-width:3px}
+.lock{font-size:12.5px;color:var(--mute);padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:min(520px,80%);padding:8px 12px;border-radius:var(--r);overflow-wrap:anywhere;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:4px}
+.m.them{align-self:flex-start;background:var(--in);border-bottom-left-radius:4px}
+.m.big{font-size:44px;line-height:1.1;background:none;padding:0}
+.m small{display:block;font-size:11px;opacity:.7;margin-top:2px;text-align:right}
+form#send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel);position:relative}
+form#send input{flex:1;min-width:0}
+form#send button{border:0;border-radius:12px;padding:0 16px;background:var(--in)}
+form#send button.go{background:var(--acc);color:var(--acc-ink);font-weight:600}
+#picker{position:absolute;bottom:62px;left:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;width:260px;box-shadow:0 8px 28px rgba(0,0,0,.15)}
+#picker button{background:none;font-size:26px;padding:2px 6px}
+#none{flex:1;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+@media (max-width:760px){
+  #app{grid-template-columns:1fr}
+  #app.chat aside{display:none}
+  #app:not(.chat) main{display:none}
+  #chathead .back{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="setup" class="hide">
+  <div class="card">
+    <h1 id="setupTitle">Maxfiy</h1>
+    <p class="sub">Faqat siz va suhbatdoshingiz o'qiy oladi.</p>
+    <label for="phone">Telefon raqami</label>
+    <input id="phone" type="tel" inputmode="tel" placeholder="+998901234567" autocomplete="tel">
+    <label for="name">Ismingiz</label>
+    <input id="name" type="text" maxlength="30" placeholder="Masalan, Ali">
+    <label>Profil rangi</label>
+    <div class="sw" id="colors"></div>
+    <label>Ism yonidagi stiker</label>
+    <div class="sw" id="stickers"></div>
+    <div id="preview" class="pcard"></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="primary" id="saveBtn">Boshlash</button>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <aside>
+    <div class="top"><button id="meCard" class="pcard" style="width:100%;border:0;text-align:left" title="Profilni tahrirlash"></button></div>
+    <div class="addrow">
+      <input id="addPhone" type="tel" placeholder="Raqam bo'yicha qo'shish" aria-label="Telefon raqami">
+      <button id="addBtn">Qo'shish</button>
+    </div>
+    <div class="err" id="addErr" style="padding:0 14px;margin:0 0 6px"></div>
+    <div id="list"></div>
+  </aside>
+  <main>
+    <div id="none">Suhbat boshlash uchun chapdan raqam qo'shing yoki kontaktni tanlang.</div>
+    <div id="chatwrap" class="hide" style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div id="chathead" class="pcard" style="border-radius:0"></div>
+      <div class="lock" id="lock"></div>
+      <div id="msgs" aria-live="polite"></div>
+      <form id="send" autocomplete="off">
+        <button type="button" id="stk" aria-label="Stikerlar">🙂</button>
+        <div id="picker" class="hide"></div>
+        <input id="txt" type="text" placeholder="Xabar yozing" aria-label="Xabar">
+        <button class="go">Yuborish</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const COLORS=['#A84848','#C0602F','#B08A1E','#4E8A3E','#1F7A8C','#3A66B0','#6B4FB5','#A13F8F','#5B6470','#2F2F38','#D1798A','#2E8F7A'];
+const STICKERS=['💗','🔥','⭐','🌙','🦋','🍀','🎧','👑','🌸','💎','🐱','☕'];
+const MSG_STICKERS=['😀','😂','😍','😎','🥳','😭','👍','🙏','❤️','🔥','🎉','🤝'];
+const $=s=>document.querySelector(s);
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function inkOn(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)/255>0.62?'#1a1a1a':'#fff'}
+
+const socket=io();
+let me=load('mx_me',null);          // {phone,name,color,sticker,priv,pub}
+let contacts=load('mx_contacts',{}); // phone -> {name,color,sticker,pub}
+let unread={},current=null,draft={color:COLORS[4],sticker:STICKERS[0]};
+const keyCache={};
+
+/* ---------- Shifrlash: ECDH (P-256) + AES-GCM. Yopiq kalit qurilmadan chiqmaydi ---------- */
+async function genKeys(){
+  const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);
+  return {priv:await crypto.subtle.exportKey('jwk',kp.privateKey),pub:await crypto.subtle.exportKey('jwk',kp.publicKey)};
+}
+async function sharedKey(theirPub){
+  const id=theirPub.x+theirPub.y;
+  if(keyCache[id])return keyCache[id];
+  const priv=await crypto.subtle.importKey('jwk',me.priv,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+  const pub=await crypto.subtle.importKey('jwk',theirPub,{name:'ECDH',namedCurve:'P-256'},false,[]);
+  return keyCache[id]=await crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encrypt(theirPub,text){
+  const key=await sharedKey(theirPub),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(text));
+  return {iv:b64(iv),ct:b64(ct)};
+}
+async function decrypt(theirPub,m){
+  const key=await sharedKey(theirPub);
+  return td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(m.iv)},key,unb64(m.ct)));
+}
+async function safetyCode(theirPub){
+  const a=me.pub.x+me.pub.y,b=theirPub.x+theirPub.y,s=[a,b].sort().join('|');
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(s)));
+  return [...h.slice(0,6)].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/(.{4})/g,'$1 ').trim();
+}
+
+/* ---------- Profil kartasi ---------- */
+function profileCard(box,p,phoneText){
+  box.style.background=p.color;box.style.color=inkOn(p.color);
+  const av=el('div','av',(p.name||'?').trim().charAt(0).toUpperCase());
+  const info=el('div');
+  const nm=el('div','pname');nm.append(el('span',null,p.name||'Ism'));
+  if(p.sticker)nm.append(el('span','st',p.sticker));
+  info.append(nm);if(phoneText)info.append(el('div','pphone',phoneText));
+  return [av,info];
+}
+
+/* ---------- Kirish va profilni tahrirlash ---------- */
+function drawPreview(){
+  const box=$('#preview');box.replaceChildren();
+  box.append(...profileCard(box,{name:$('#name').value,color:draft.color,sticker:draft.sticker},$('#phone').value||'+998...'));
+}
+function buildPickers(){
+  const c=$('#colors'),s=$('#stickers');c.replaceChildren();s.replaceChildren();
+  COLORS.forEach(col=>{const b=el('button');b.type='button';b.style.background=col;b.setAttribute('aria-label','Rang '+col);
+    b.setAttribute('aria-pressed',col===draft.color);b.onclick=()=>{draft.color=col;buildPickers();drawPreview()};c.append(b)});
+  const ci=el('input');ci.type='color';ci.value=draft.color;ci.setAttribute('aria-label','O\'zingiz rang tanlang');
+  ci.oninput=()=>{draft.color=ci.value;drawPreview()};c.append(ci);
+  STICKERS.forEach(e=>{const b=el('button','em',e);b.type='button';b.setAttribute('aria-pressed',e===draft.sticker);
+    b.onclick=()=>{draft.sticker=e;buildPickers();drawPreview()};s.append(b)});
+  const none=el('button','em','✕');none.type='button';none.setAttribute('aria-label','Stikersiz');
+  none.setAttribute('aria-pressed',draft.sticker==='');none.onclick=()=>{draft.sticker='';buildPickers();drawPreview()};s.append(none);
+}
+function showSetup(editing){
+  $('#app').classList.add('hide');$('#setup').classList.remove('hide');
+  if(editing){draft={color:me.color,sticker:me.sticker};$('#phone').value=me.phone;$('#phone').disabled=true;$('#name').value=me.name;
+    $('#setupTitle').textContent='Profilni tahrirlash';$('#saveBtn').textContent='Saqlash'}
+  buildPickers();drawPreview();
+}
+['#phone','#name'].forEach(s=>$(s).addEventListener('input',drawPreview));
+
+$('#saveBtn').onclick=async()=>{
+  const phone=$('#phone').value.replace(/[\s()-]/g,''),name=$('#name').value.trim();
+  $('#err').textContent='';
+  if(!/^\+?\d{9,15}$/.test(phone))return $('#err').textContent="Telefon raqamini to'liq kiriting, masalan +998901234567";
+  if(!name)return $('#err').textContent='Ismingizni kiriting';
+  if(!me||!me.priv){const k=await genKeys();me={priv:k.priv,pub:k.pub}}
+  Object.assign(me,{phone,name,color:draft.color,sticker:draft.sticker});
+  register(r=>{
+    if(r.error)return $('#err').textContent=r.error;
+    save('mx_me',me);$('#phone').disabled=false;$('#saveBtn').textContent='Boshlash';enterApp();
+  });
+};
+function register(cb){
+  socket.emit('register',{phone:me.phone,name:me.name,color:me.color,sticker:me.sticker,pub:me.pub},cb||(()=>{}));
+}
+socket.on('connect',()=>{if(me&&me.phone&&!$('#app').classList.contains('hide'))register()});
+
+/* ---------- Asosiy oyna ---------- */
+function enterApp(){
+  $('#setup').classList.add('hide');$('#app').classList.remove('hide');
+  const mc=$('#meCard');mc.replaceChildren(...profileCard(mc,me,me.phone));
+  renderList();
+}
+$('#meCard').onclick=()=>showSetup(true);
+
+function history(p){return load('mx_h_'+p,[])}
+function renderList(){
+  const box=$('#list');box.replaceChildren();
+  const phones=Object.keys(contacts);
+  if(!phones.length){box.append(el('div','empty','Hozircha suhbat yo\'q. Do\'stingizning raqamini qo\'shing.'));return}
+  phones.sort((a,b)=>((history(b).slice(-1)[0]||{}).t||0)-((history(a).slice(-1)[0]||{}).t||0));
+  phones.forEach(p=>{
+    const c=contacts[p],h=history(p).slice(-1)[0];
+    const b=el('button','ci');b.setAttribute('aria-current',p===current);
+    const av=el('div','av',(c.name||'?').charAt(0).toUpperCase());av.style.background=c.color;av.style.color=inkOn(c.color);
+    const meta=el('div','meta'),nm=el('div','pname');nm.append(el('span',null,c.name));if(c.sticker)nm.append(el('span','st',c.sticker));
+    meta.append(nm,el('div','last',h?h.text:p));
+    b.append(av,meta);if(unread[p])b.append(el('span','badge',String(unread[p])));
+    b.onclick=()=>openChat(p);box.append(b);
+  });
+}
+$('#addBtn').onclick=()=>{
+  const phone=$('#addPhone').value.replace(/[\s()-]/g,'');$('#addErr').textContent='';
+  if(!/^\+?\d{9,15}$/.test(phone))return $('#addErr').textContent="Raqam noto'g'ri";
+  if(phone===me.phone)return $('#addErr').textContent="Bu sizning raqamingiz";
+  socket.emit('lookup',phone,c=>{
+    if(!c)return $('#addErr').textContent="Bu raqam hali Maxfiy'da yo'q. Unga saytingiz havolasini yuboring.";
+    contacts[phone]=c;save('mx_contacts',contacts);$('#addPhone').value='';openChat(phone);
+  });
+};
+async function openChat(p){
+  current=p;unread[p]=0;
+  socket.emit('lookup',p,async c=>{ // profil va kalitni yangilaymiz
+    if(c){contacts[p]=c;save('mx_contacts',contacts)}
+    drawChat();
+  });
+  drawChat();
+}
+async function drawChat(){
+  const c=contacts[current];if(!c)return;
+  $('#app').classList.add('chat');$('#none').classList.add('hide');$('#chatwrap').classList.remove('hide');
+  const hd=$('#chathead');hd.replaceChildren();
+  const back=el('button','back','‹');back.onclick=()=>{current=null;$('#app').classList.remove('chat');$('#chatwrap').classList.add('hide');$('#none').classList.remove('hide');renderList()};
+  hd.append(back,...profileCard(hd,c,current));
+  $('#lock').textContent='🔒 Xabarlar uchdan-uchga shifrlangan. Xavfsizlik kodi: '+await safetyCode(c.pub)+' (suhbatdoshingizda ham shu bo\'lishi kerak)';
+  const box=$('#msgs');box.replaceChildren();history(current).forEach(addBubble);box.scrollTop=box.scrollHeight;
+  renderList();
+}
+function addBubble(m){
+  const big=[...m.text].length<=2&&/\p{Extended_Pictographic}/u.test(m.text);
+  const d=el('div','m '+(m.me?'me':'them')+(big?' big':''),m.text);
+  if(!big){const t=el('small',null,new Date(m.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));d.append(t)}
+  $('#msgs').append(d);
+}
+async function sendText(text){
+  const c=contacts[current];if(!c||!text)return;
+  try{
+    const e=await encrypt(c.pub,text);
+    socket.emit('send',{to:current,iv:e.iv,ct:e.ct});
+    const h=history(current);h.push({me:true,text,t:Date.now()});save('mx_h_'+current,h);
+    addBubble(h[h.length-1]);$('#msgs').scrollTop=1e9;renderList();
+  }catch{alert('Shifrlashda xatolik')}
+}
+$('#send').onsubmit=e=>{e.preventDefault();const v=$('#txt').value.trim();$('#txt').value='';$('#picker').classList.add('hide');sendText(v)};
+const pk=$('#picker');MSG_STICKERS.forEach(s=>{const b=el('button',null,s);b.type='button';b.onclick=()=>{pk.classList.add('hide');sendText(s)};pk.append(b)});
+$('#stk').onclick=()=>pk.classList.toggle('hide');
+
+socket.on('msg',async m=>{
+  let c=contacts[m.from];
+  c=await new Promise(r=>socket.emit('lookup',m.from,x=>r(x||c)));
+  if(!c)return;contacts[m.from]=c;save('mx_contacts',contacts);
+  let text;try{text=await decrypt(c.pub,m)}catch{text='⚠️ Xabarni ochib bo\'lmadi (kalit o\'zgargan bo\'lishi mumkin)'}
+  const h=history(m.from);h.push({me:false,text,t:m.t});save('mx_h_'+m.from,h);
+  if(current===m.from){addBubble(h[h.length-1]);$('#msgs').scrollTop=1e9}else unread[m.from]=(unread[m.from]||0)+1;
+  renderList();
+});
+
+/* ---------- Boshlanish ---------- */
+if(me&&me.phone&&me.priv){register(r=>{if(r&&r.error){showSetup(true)}else enterApp()})}else showSetup(false);
+</script>
+</body>
+</html>
